@@ -1,0 +1,88 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Main App Window
+root = tk.Tk()
+root.title("To-Do Calculator")
+root.geometry("400x600")
+
+# ======== To-Do List Section ========
+
+tasks = []
+
+def add_task():
+    task = task_entry.get()
+    if task != "":
+        tasks.append(task)
+        update_tasks()
+        task_entry.delete(0, tk.END)
+    else:
+        messagebox.showwarning("Input Error", "Task cannot be empty.")
+
+def delete_task():
+    try:
+        selected_task = task_listbox.curselection()[0]
+        tasks.pop(selected_task)
+        update_tasks()
+    except IndexError:
+        messagebox.showwarning("Selection Error", "No task selected.")
+
+def update_tasks():
+    task_listbox.delete(0, tk.END)
+    for task in tasks:
+        task_listbox.insert(tk.END, task)
+
+# To-Do Widgets
+tk.Label(root, text="To-Do List", font=("Arial", 16)).pack(pady=10)
+task_entry = tk.Entry(root, width=30)
+task_entry.pack(pady=5)
+tk.Button(root, text="Add Task", command=add_task).pack(pady=2)
+tk.Button(root, text="Delete Task", command=delete_task).pack(pady=2)
+task_listbox = tk.Listbox(root, width=40, height=10)
+task_listbox.pack(pady=10)
+
+# ======== Calculator Section ========
+
+calc_input = tk.StringVar()
+
+def press(num):
+    calc_input.set(calc_input.get() + str(num))
+
+def clear():
+    calc_input.set("")
+
+def equal():
+    try:
+        result = str(eval(calc_input.get()))
+        calc_input.set(result)
+    except:
+        calc_input.set("Error")
+
+# Calculator Widgets
+tk.Label(root, text="Calculator", font=("Arial", 16)).pack(pady=10)
+calc_entry = tk.Entry(root, textvariable=calc_input, font=('Arial', 14), bd=5, relief=tk.RIDGE, width=24)
+calc_entry.pack(pady=5)
+
+btn_frame = tk.Frame(root)
+btn_frame.pack()
+
+buttons = [
+    ('7', '8', '9', '/'),
+    ('4', '5', '6', '*'),
+    ('1', '2', '3', '-'),
+    ('0', '.', '=', '+')
+]
+
+for row in buttons:
+    row_frame = tk.Frame(btn_frame)
+    row_frame.pack()
+    for btn in row:
+        if btn == '=':
+            action = equal
+        else:
+            action = lambda x=btn: press(x)
+        tk.Button(row_frame, text=btn, width=5, height=2, command=action).pack(side=tk.LEFT)
+
+tk.Button(btn_frame, text='Clear', width=22, command=clear).pack(pady=5)
+
+root.mainloop()
